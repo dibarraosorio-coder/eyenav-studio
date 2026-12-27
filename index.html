@@ -257,6 +257,34 @@
       color: #e2e8f0;
     }
 
+    /* Cursor ocular sutil */
+    #gazeCursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.25s, transform 0.08s ease-out, background 0.15s;
+    }
+
+    #gazeCursor.visible {
+      opacity: 1;
+    }
+
+    #gazeCursor.click {
+      background: rgba(52, 211, 153, 0.92);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.95);
+      transform: translate(-50%, -50%) scale(1.7);
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -272,7 +300,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s;
-      z-index: 99;
+      z-index: 10000;
       text-align: center;
       max-width: 90%;
     }
@@ -287,7 +315,7 @@
         <div class="logo">👁️</div>
         <div>
           <h1>EyeNav Studio</h1>
-          <div class="subtitle">Seguimiento ocular y parpadeo 100% local con MediaPipe</div>
+          <div class="subtitle">Seguimiento ocular, cursor sutil y parpadeo local</div>
         </div>
       </div>
       <div class="status-row">
@@ -311,7 +339,7 @@
         <div id="placeholder" class="video-placeholder">
           <div style="font-size:2rem;">📷</div>
           <div>Pulsa <strong>Iniciar cámara</strong> para activar la detección local.</div>
-          <div style="font-size:0.74rem; opacity:0.8;">Requiere HTTPS (GitHub Pages) para permisos de cámara.</div>
+          <div style="font-size:0.74rem; opacity:0.8;">Mira al centro y pulsa <strong>Calibrar</strong> para centrar el punto.</div>
         </div>
       </div>
       <div class="metrics">
@@ -344,6 +372,7 @@
       <div class="field">
         <label for="actWinkLeft">Guiño ojo izquierdo</label>
         <select id="actWinkLeft">
+          <option value="CLICK">Hacer clic en el punto</option>
           <option value="BACK">Volver atrás (Back)</option>
           <option value="HOME">Ir a Inicio (Home)</option>
           <option value="RECENTS">Apps recientes</option>
@@ -358,6 +387,7 @@
         <label for="actWinkRight">Guiño ojo derecho</label>
         <select id="actWinkRight">
           <option value="SCROLL_DOWN">Desplazar abajo</option>
+          <option value="CLICK">Hacer clic en el punto</option>
           <option value="SCROLL_UP">Desplazar arriba</option>
           <option value="BACK">Volver atrás (Back)</option>
           <option value="HOME">Ir a Inicio (Home)</option>
@@ -371,6 +401,7 @@
         <label for="actLongBlink">Cierre prolongado (ambos ojos)</label>
         <select id="actLongBlink">
           <option value="HOME">Ir a Inicio (Home)</option>
+          <option value="CLICK">Hacer clic en el punto</option>
           <option value="TOGGLE_PAUSE">Pausar / Reanudar</option>
           <option value="BACK">Volver atrás (Back)</option>
           <option value="RECENTS">Apps recientes</option>
@@ -386,12 +417,20 @@
         </label>
         <input id="threshSlider" type="range" min="0.30" max="0.80" step="0.01" value="0.55" />
       </div>
+
+      <div class="field">
+        <label>
+          <span>Velocidad del punto ocular</span>
+          <span id="cursorSensLabel">12</span>
+        </label>
+        <input id="cursorSensSlider" type="range" min="6" max="24" step="1" value="12" />
+      </div>
     </div>
 
     <!-- Historial -->
     <div class="card">
       <div class="section-title">
-        <span>Registro de acciones simuladas</span>
+        <span>Registro de acciones</span>
         <button id="btnClearLog" class="btn btn-secondary" style="padding:4px 10px; font-size:0.74rem;">Limpiar</button>
       </div>
       <div id="logList" class="log-list">
@@ -400,12 +439,16 @@
     </div>
   </div>
 
+  <!-- Punto ocular flotante -->
+  <div id="gazeCursor"></div>
+
   <div id="toast" class="toast"></div>
 
   <script type="module">
     import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
     const ACTION_LABELS = {
+      CLICK: "Clic en el punto",
       BACK: "Volver atrás",
       HOME: "Ir a Inicio",
       RECENTS: "Apps recientes",
@@ -433,9 +476,12 @@
       actLongBlink: document.getElementById("actLongBlink"),
       threshSlider: document.getElementById("threshSlider"),
       threshLabel: document.getElementById("threshLabel"),
+      cursorSensSlider: document.getElementById("cursorSensSlider"),
+      cursorSensLabel: document.getElementById("cursorSensLabel"),
       calibStatus: document.getElementById("calibStatus"),
       logList: document.getElementById("logList"),
       btnClearLog: document.getElementById("btnClearLog"),
+      gazeCursor: document.getElementById("gazeCursor"),
       toast: document.getElementById("toast")
     };
 
@@ -453,8 +499,12 @@
     let calibration = {
       leftBase: 0,
       rightBase: 0,
-      gazeX: 0.5
+      gazeX: 0.5,
+      gazeY: 0.5
     };
+
+    let cursorX = window.innerWidth / 2;
+    let cursorY = window.innerHeight / 2;
 
     const STORAGE_KEY = "eyenav_studio_config_v1";
 
@@ -475,8 +525,12 @@
           el.threshSlider.value = raw.threshold;
           el.threshLabel.textContent = Number(raw.threshold).toFixed(2);
         }
+        if (raw.cursorSens) {
+          el.cursorSensSlider.value = raw.cursorSens;
+          el.cursorSensLabel.textContent = raw.cursorSens;
+        }
         if (raw.calibration) {
-          calibration = raw.calibration;
+          calibration = { leftBase: 0, rightBase: 0, gazeX: 0.5, gazeY: 0.5, ...raw.calibration };
           el.calibStatus.textContent = "Calibrado ✓";
           el.calibStatus.style.color = "#34d399";
         }
@@ -489,6 +543,7 @@
         winkRight: el.actWinkRight.value,
         longBlink: el.actLongBlink.value,
         threshold: parseFloat(el.threshSlider.value),
+        cursorSens: parseInt(el.cursorSensSlider.value, 10),
         calibration
       }));
     }
@@ -502,6 +557,11 @@
 
     el.threshSlider.addEventListener("input", () => {
       el.threshLabel.textContent = Number(el.threshSlider.value).toFixed(2);
+      saveConfig();
+    });
+
+    el.cursorSensSlider.addEventListener("input", () => {
+      el.cursorSensLabel.textContent = el.cursorSensSlider.value;
       saveConfig();
     });
 
@@ -534,6 +594,22 @@
       if (paused) return;
 
       addLog(gestureName, actionKey);
+
+      if (actionKey === "CLICK") {
+        el.gazeCursor.classList.add("click");
+        setTimeout(() => el.gazeCursor.classList.remove("click"), 180);
+
+        const rawTarget = document.elementFromPoint(cursorX, cursorY);
+        const target = rawTarget?.closest("button, a, select, input, label") || rawTarget;
+        if (target) {
+          target.focus?.();
+          target.click();
+          const label = target.tagName === "BUTTON" ? target.textContent.trim() : target.tagName.toLowerCase();
+          showToast(`Clic en: ${label}`);
+        }
+        return;
+      }
+
       if (actionKey === "SCROLL_DOWN") window.scrollBy({ top: 280, behavior: "smooth" });
       if (actionKey === "SCROLL_UP") window.scrollBy({ top: -280, behavior: "smooth" });
       if (actionKey === "BACK") showToast("Simulación: Volver atrás");
@@ -541,18 +617,21 @@
       if (actionKey === "RECENTS") showToast("Simulación: Apps recientes");
     }
 
-    let lastScores = { left: 0, right: 0, gazeX: 0.5 };
+    let lastScores = { left: 0, right: 0, gazeX: 0.5, gazeY: 0.5 };
 
     el.btnCalibrate.addEventListener("click", () => {
       calibration = {
         leftBase: lastScores.left,
         rightBase: lastScores.right,
-        gazeX: lastScores.gazeX
+        gazeX: lastScores.gazeX,
+        gazeY: lastScores.gazeY
       };
+      cursorX = window.innerWidth / 2;
+      cursorY = window.innerHeight / 2;
       el.calibStatus.textContent = "Calibrado ✓";
       el.calibStatus.style.color = "#34d399";
       saveConfig();
-      showToast("Perfil ocular calibrado y guardado");
+      showToast("Perfil ocular y centro del punto calibrados");
     });
 
     async function initMediaPipe() {
@@ -613,6 +692,7 @@
       el.btnToggleCam.classList.add("btn-primary");
       el.btnCalibrate.disabled = true;
       el.fpsLabel.textContent = "FPS: --";
+      el.gazeCursor.classList.remove("visible");
     }
 
     el.btnToggleCam.addEventListener("click", () => {
@@ -651,7 +731,7 @@
           el.valLeft.textContent = leftScore.toFixed(2);
           el.valRight.textContent = rightScore.toFixed(2);
 
-          // Dibujar puntos de iris (468 y 473 si están disponibles)
+          // Puntos de iris (468 y 473) y movimiento del cursor ocular
           if (result.faceLandmarks && result.faceLandmarks[0]) {
             const lm = result.faceLandmarks[0];
             const irisL = lm[468];
@@ -663,10 +743,29 @@
                 ctx.arc(pt.x * el.canvas.width, pt.y * el.canvas.height, 4, 0, Math.PI * 2);
                 ctx.fill();
               });
+
               const gazeX = (irisL.x + irisR.x) / 2;
-              lastScores = { left: leftRaw, right: rightRaw, gazeX };
-              const diff = gazeX - calibration.gazeX;
-              el.valGaze.textContent = diff > 0.025 ? "Izquierda" : diff < -0.025 ? "Derecha" : "Centro";
+              const gazeY = (irisL.y + irisR.y) / 2;
+              lastScores = { left: leftRaw, right: rightRaw, gazeX, gazeY };
+
+              const diffX = calibration.gazeX - gazeX; // compensación espejo
+              const diffY = gazeY - calibration.gazeY;
+
+              el.valGaze.textContent = diffX > 0.02 ? "Derecha" : diffX < -0.02 ? "Izquierda" : "Centro";
+
+              const sensX = parseInt(el.cursorSensSlider.value, 10);
+              const sensY = sensX * 1.35;
+
+              const targetX = Math.max(0, Math.min(window.innerWidth, (0.5 + diffX * sensX) * window.innerWidth));
+              const targetY = Math.max(0, Math.min(window.innerHeight, (0.5 + diffY * sensY) * window.innerHeight));
+
+              // Suavizado (lerp) para evitar temblor
+              cursorX += (targetX - cursorX) * 0.22;
+              cursorY += (targetY - cursorY) * 0.22;
+
+              el.gazeCursor.style.left = `${cursorX}px`;
+              el.gazeCursor.style.top = `${cursorY}px`;
+              el.gazeCursor.classList.add("visible");
             }
           }
 
