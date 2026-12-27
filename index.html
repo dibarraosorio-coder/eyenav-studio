@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>EyeNav Studio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: rgba(30, 41, 59, 0.78);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-green: #34d399;
+      --danger: #f87171;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #1e293b, #0f172a 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      padding-bottom: 40px;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ready { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
+    .dot.loading { background: #fbbf24; }
+    .dot.error { background: var(--danger); }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #34d399, #38bdf8);
+      color: #022c22;
+    }
+    .btn-secondary {
+      background: rgba(51, 65, 85, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.2);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #020617;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    video, canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .video-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .metric-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .metric-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent-green);
+      margin-top: 2px;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    select, input[type="range"] {
+      width: 100%;
+    }
+
+    select {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+    }
+
+    .log-item {
+      background: rgba(15, 23, 42, 0.6);
+      border-left: 3px solid var(--accent-green);
+      padding: 7px 10px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      color: #e2e8f0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 99;
+      text-align: center;
+      max-width: 90%;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Encabezado -->
+    <div class="card">
+      <div class="header">
+        <div class="logo">👁️</div>
+        <div>
+          <h1>EyeNav Studio</h1>
+          <div class="subtitle">Seguimiento ocular y parpadeo 100% local con MediaPipe</div>
+        </div>
+      </div>
+      <div class="status-row">
+        <span class="badge"><span id="modelDot" class="dot loading"></span><span id="modelStatus">Cargando modelo IA...</span></span>
+        <div style="display:flex; gap:8px;">
+          <button id="btnToggleCam" class="btn btn-primary" disabled>Iniciar cámara</button>
+          <button id="btnCalibrate" class="btn btn-secondary" disabled>Calibrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vista de cámara -->
+    <div class="card">
+      <div class="section-title">
+        <span>Vista de cámara frontal</span>
+        <span id="fpsLabel" style="font-size:0.75rem; color:var(--muted);">FPS: --</span>
+      </div>
+      <div class="video-wrap">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div id="placeholder" class="video-placeholder">
+          <div style="font-size:2rem;">📷</div>
+          <div>Pulsa <strong>Iniciar cámara</strong> para activar la detección local.</div>
+          <div style="font-size:0.74rem; opacity:0.8;">Requiere HTTPS (GitHub Pages) para permisos de cámara.</div>
+        </div>
+      </div>
+      <div class="metrics">
+        <div class="metric-box">
+          <div class="metric-label">Parpadeo Izq.</div>
+          <div id="valLeft" class="metric-value">0.00</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Parpadeo Der.</div>
+          <div id="valRight" class="metric-value">0.00</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Dirección mirada</div>
+          <div id="valGaze" class="metric-value" style="color:var(--accent);">--</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Última acción</div>
+          <div id="valAction" class="metric-value" style="font-size:0.95rem;">En espera</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Configuración personalizable -->
+    <div class="card">
+      <div class="section-title">
+        <span>Acciones por gesto</span>
+        <span id="calibStatus" style="font-size:0.72rem; color:var(--muted);">Sin calibrar</span>
+      </div>
+
+      <div class="field">
+        <label for="actWinkLeft">Guiño ojo izquierdo</label>
+        <select id="actWinkLeft">
+          <option value="BACK">Volver atrás (Back)</option>
+          <option value="HOME">Ir a Inicio (Home)</option>
+          <option value="RECENTS">Apps recientes</option>
+          <option value="SCROLL_DOWN">Desplazar abajo</option>
+          <option value="SCROLL_UP">Desplazar arriba</option>
+          <option value="TOGGLE_PAUSE">Pausar / Reanudar</option>
+          <option value="NONE">Sin acción</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="actWinkRight">Guiño ojo derecho</label>
+        <select id="actWinkRight">
+          <option value="SCROLL_DOWN">Desplazar abajo</option>
+          <option value="SCROLL_UP">Desplazar arriba</option>
+          <option value="BACK">Volver atrás (Back)</option>
+          <option value="HOME">Ir a Inicio (Home)</option>
+          <option value="RECENTS">Apps recientes</option>
+          <option value="TOGGLE_PAUSE">Pausar / Reanudar</option>
+          <option value="NONE">Sin acción</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="actLongBlink">Cierre prolongado (ambos ojos)</label>
+        <select id="actLongBlink">
+          <option value="HOME">Ir a Inicio (Home)</option>
+          <option value="TOGGLE_PAUSE">Pausar / Reanudar</option>
+          <option value="BACK">Volver atrás (Back)</option>
+          <option value="RECENTS">Apps recientes</option>
+          <option value="SCROLL_DOWN">Desplazar abajo</option>
+          <option value="NONE">Sin acción</option>
+        </select>
+      </div>
+
+      <div class="field" style="margin-top:14px;">
+        <label>
+          <span>Sensibilidad de parpadeo</span>
+          <span id="threshLabel">0.55</span>
+        </label>
+        <input id="threshSlider" type="range" min="0.30" max="0.80" step="0.01" value="0.55" />
+      </div>
+    </div>
+
+    <!-- Historial -->
+    <div class="card">
+      <div class="section-title">
+        <span>Registro de acciones simuladas</span>
+        <button id="btnClearLog" class="btn btn-secondary" style="padding:4px 10px; font-size:0.74rem;">Limpiar</button>
+      </div>
+      <div id="logList" class="log-list">
+        <div style="color:var(--muted); font-size:0.8rem;">Aquí aparecerán las acciones disparadas por tus parpadeos.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+    const ACTION_LABELS = {
+      BACK: "Volver atrás",
+      HOME: "Ir a Inicio",
+      RECENTS: "Apps recientes",
+      SCROLL_DOWN: "Desplazar abajo",
+      SCROLL_UP: "Desplazar arriba",
+      TOGGLE_PAUSE: "Pausar / Reanudar",
+      NONE: "Sin acción"
+    };
+
+    const el = {
+      modelDot: document.getElementById("modelDot"),
+      modelStatus: document.getElementById("modelStatus"),
+      btnToggleCam: document.getElementById("btnToggleCam"),
+      btnCalibrate: document.getElementById("btnCalibrate"),
+      video: document.getElementById("webcam"),
+      canvas: document.getElementById("overlay"),
+      placeholder: document.getElementById("placeholder"),
+      fpsLabel: document.getElementById("fpsLabel"),
+      valLeft: document.getElementById("valLeft"),
+      valRight: document.getElementById("valRight"),
+      valGaze: document.getElementById("valGaze"),
+      valAction: document.getElementById("valAction"),
+      actWinkLeft: document.getElementById("actWinkLeft"),
+      actWinkRight: document.getElementById("actWinkRight"),
+      actLongBlink: document.getElementById("actLongBlink"),
+      threshSlider: document.getElementById("threshSlider"),
+      threshLabel: document.getElementById("threshLabel"),
+      calibStatus: document.getElementById("calibStatus"),
+      logList: document.getElementById("logList"),
+      btnClearLog: document.getElementById("btnClearLog"),
+      toast: document.getElementById("toast")
+    };
+
+    const ctx = el.canvas.getContext("2d");
+    let faceLandmarker = null;
+    let stream = null;
+    let running = false;
+    let paused = false;
+    let lastVideoTime = -1;
+    let lastTriggerMs = 0;
+    let bothClosedStartMs = 0;
+    let frameCount = 0;
+    let lastFpsMs = performance.now();
+
+    let calibration = {
+      leftBase: 0,
+      rightBase: 0,
+      gazeX: 0.5
+    };
+
+    const STORAGE_KEY = "eyenav_studio_config_v1";
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.toast.classList.remove("show"), 2600);
+    }
+
+    function loadConfig() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (raw.winkLeft) el.actWinkLeft.value = raw.winkLeft;
+        if (raw.winkRight) el.actWinkRight.value = raw.winkRight;
+        if (raw.longBlink) el.actLongBlink.value = raw.longBlink;
+        if (raw.threshold) {
+          el.threshSlider.value = raw.threshold;
+          el.threshLabel.textContent = Number(raw.threshold).toFixed(2);
+        }
+        if (raw.calibration) {
+          calibration = raw.calibration;
+          el.calibStatus.textContent = "Calibrado ✓";
+          el.calibStatus.style.color = "#34d399";
+        }
+      } catch (_) {}
+    }
+
+    function saveConfig() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        winkLeft: el.actWinkLeft.value,
+        winkRight: el.actWinkRight.value,
+        longBlink: el.actLongBlink.value,
+        threshold: parseFloat(el.threshSlider.value),
+        calibration
+      }));
+    }
+
+    [el.actWinkLeft, el.actWinkRight, el.actLongBlink].forEach(s =>
+      s.addEventListener("change", () => {
+        saveConfig();
+        showToast("Acción guardada");
+      })
+    );
+
+    el.threshSlider.addEventListener("input", () => {
+      el.threshLabel.textContent = Number(el.threshSlider.value).toFixed(2);
+      saveConfig();
+    });
+
+    el.btnClearLog.addEventListener("click", () => {
+      el.logList.innerHTML = '<div style="color:var(--muted); font-size:0.8rem;">Registro limpio.</div>';
+    });
+
+    function addLog(gestureName, actionKey) {
+      const label = ACTION_LABELS[actionKey] || actionKey;
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      if (el.logList.children.length === 1 && !el.logList.children[0].classList.contains("log-item")) {
+        el.logList.innerHTML = "";
+      }
+      const item = document.createElement("div");
+      item.className = "log-item";
+      item.innerHTML = `<span><strong>${gestureName}</strong> → ${label}</span><span style="color:var(--muted)">${time}</span>`;
+      el.logList.prepend(item);
+      el.valAction.textContent = label;
+      if (navigator.vibrate) navigator.vibrate(40);
+    }
+
+    function executeAction(gestureName, actionKey) {
+      if (actionKey === "NONE") return;
+      if (actionKey === "TOGGLE_PAUSE") {
+        paused = !paused;
+        showToast(paused ? "Seguimiento pausado" : "Seguimiento reactivado");
+        addLog(gestureName, actionKey);
+        return;
+      }
+      if (paused) return;
+
+      addLog(gestureName, actionKey);
+      if (actionKey === "SCROLL_DOWN") window.scrollBy({ top: 280, behavior: "smooth" });
+      if (actionKey === "SCROLL_UP") window.scrollBy({ top: -280, behavior: "smooth" });
+      if (actionKey === "BACK") showToast("Simulación: Volver atrás");
+      if (actionKey === "HOME") showToast("Simulación: Ir a Inicio");
+      if (actionKey === "RECENTS") showToast("Simulación: Apps recientes");
+    }
+
+    let lastScores = { left: 0, right: 0, gazeX: 0.5 };
+
+    el.btnCalibrate.addEventListener("click", () => {
+      calibration = {
+        leftBase: lastScores.left,
+        rightBase: lastScores.right,
+        gazeX: lastScores.gazeX
+      };
+      el.calibStatus.textContent = "Calibrado ✓";
+      el.calibStatus.style.color = "#34d399";
+      saveConfig();
+      showToast("Perfil ocular calibrado y guardado");
+    });
+
+    async function initMediaPipe() {
+      try {
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+        faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          outputFaceBlendshapes: true,
+          numFaces: 1
+        });
+        el.modelDot.className = "dot ready";
+        el.modelStatus.textContent = "Modelo listo (Local)";
+        el.btnToggleCam.disabled = false;
+      } catch (err) {
+        el.modelDot.className = "dot error";
+        el.modelStatus.textContent = "Error al cargar IA";
+        showToast("No se pudo cargar MediaPipe. Revisa tu conexión.");
+      }
+    }
+
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+        el.video.srcObject = stream;
+        await el.video.play();
+        el.placeholder.style.display = "none";
+        el.btnToggleCam.textContent = "Detener cámara";
+        el.btnToggleCam.classList.remove("btn-primary");
+        el.btnToggleCam.classList.add("btn-danger");
+        el.btnCalibrate.disabled = false;
+        running = true;
+        requestAnimationFrame(predictLoop);
+      } catch (err) {
+        showToast("Permiso de cámara denegado o requiere HTTPS.");
+      }
+    }
+
+    function stopCamera() {
+      running = false;
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      el.video.srcObject = null;
+      ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
+      el.placeholder.style.display = "flex";
+      el.btnToggleCam.textContent = "Iniciar cámara";
+      el.btnToggleCam.classList.remove("btn-danger");
+      el.btnToggleCam.classList.add("btn-primary");
+      el.btnCalibrate.disabled = true;
+      el.fpsLabel.textContent = "FPS: --";
+    }
+
+    el.btnToggleCam.addEventListener("click", () => {
+      if (running) stopCamera();
+      else startCamera();
+    });
+
+    function predictLoop() {
+      if (!running) return;
+
+      const now = performance.now();
+      frameCount++;
+      if (now - lastFpsMs >= 1000) {
+        el.fpsLabel.textContent = `FPS: ${frameCount}`;
+        frameCount = 0;
+        lastFpsMs = now;
+      }
+
+      if (el.video.currentTime !== lastVideoTime && faceLandmarker) {
+        lastVideoTime = el.video.currentTime;
+        el.canvas.width = el.video.videoWidth;
+        el.canvas.height = el.video.videoHeight;
+
+        const result = faceLandmarker.detectForVideo(el.video, now);
+        ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
+
+        if (result.faceBlendshapes && result.faceBlendshapes.length > 0) {
+          const cats = result.faceBlendshapes[0].categories;
+          const getScore = name => cats.find(c => c.categoryName === name)?.score ?? 0;
+
+          const leftRaw = getScore("eyeBlinkLeft");
+          const rightRaw = getScore("eyeBlinkRight");
+          const leftScore = Math.max(0, leftRaw - calibration.leftBase * 0.5);
+          const rightScore = Math.max(0, rightRaw - calibration.rightBase * 0.5);
+
+          el.valLeft.textContent = leftScore.toFixed(2);
+          el.valRight.textContent = rightScore.toFixed(2);
+
+          // Dibujar puntos de iris (468 y 473 si están disponibles)
+          if (result.faceLandmarks && result.faceLandmarks[0]) {
+            const lm = result.faceLandmarks[0];
+            const irisL = lm[468];
+            const irisR = lm[473];
+            if (irisL && irisR) {
+              ctx.fillStyle = "#34d399";
+              [irisL, irisR].forEach(pt => {
+                ctx.beginPath();
+                ctx.arc(pt.x * el.canvas.width, pt.y * el.canvas.height, 4, 0, Math.PI * 2);
+                ctx.fill();
+              });
+              const gazeX = (irisL.x + irisR.x) / 2;
+              lastScores = { left: leftRaw, right: rightRaw, gazeX };
+              const diff = gazeX - calibration.gazeX;
+              el.valGaze.textContent = diff > 0.025 ? "Izquierda" : diff < -0.025 ? "Derecha" : "Centro";
+            }
+          }
+
+          const threshold = parseFloat(el.threshSlider.value);
+          const leftClosed = leftScore >= threshold;
+          const rightClosed = rightScore >= threshold;
+
+          if (now - lastTriggerMs > 950) {
+            if (leftClosed && rightClosed) {
+              if (!bothClosedStartMs) bothClosedStartMs = now;
+              if (now - bothClosedStartMs >= 650) {
+                lastTriggerMs = now;
+                bothClosedStartMs = 0;
+                executeAction("Cierre prolongado", el.actLongBlink.value);
+              }
+            } else if (leftClosed && !rightClosed) {
+              bothClosedStartMs = 0;
+              lastTriggerMs = now;
+              executeAction("Guiño Izq.", el.actWinkLeft.value);
+            } else if (rightClosed && !leftClosed) {
+              bothClosedStartMs = 0;
+              lastTriggerMs = now;
+              executeAction("Guiño Der.", el.actWinkRight.value);
+            } else {
+              bothClosedStartMs = 0;
+            }
+          }
+        }
+      }
+
+      requestAnimationFrame(predictLoop);
+    }
+
+    loadConfig();
+    initMediaPipe();
+  </script>
+</body>
+</html>
