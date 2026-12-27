@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b1220" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>EyeNav Studio</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: rgba(30, 41, 59, 0.78);
+      --bg: #0b1220;
+      --surface: #131d31;
+      --surface-soft: #1b2842;
       --border: rgba(148, 163, 184, 0.18);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-green: #34d399;
+      --primary: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
       --danger: #f87171;
       --radius: 16px;
     }
@@ -26,79 +27,68 @@
       margin: 0;
       padding: 0;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: radial-gradient(circle at top right, #1e293b, #0f172a 65%);
+      background: linear-gradient(180deg, #0f172a 0%, #090e1a 100%);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
-      padding-bottom: 40px;
+      padding: 14px 14px 48px;
     }
 
     .app {
-      max-width: 540px;
+      max-width: 520px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-
-    .header {
-      display: flex;
-      align-items: center;
       gap: 12px;
     }
 
-    .logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      flex-shrink: 0;
-    }
-
-    h1 {
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .subtitle {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .status-row {
+    /* Barra superior */
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-top: 12px;
-      flex-wrap: wrap;
+      padding: 6px 2px;
     }
 
-    .badge {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .brand span {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       padding: 6px 10px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.7);
+      background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
     }
@@ -109,42 +99,119 @@
       border-radius: 50%;
       background: var(--muted);
     }
-    .dot.ready { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
-    .dot.loading { background: #fbbf24; }
+    .dot.ready { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.loading { background: var(--amber); }
     .dot.error { background: var(--danger); }
+
+    /* Pestañas */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-soft);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .tab-panel { display: none; flex-direction: column; gap: 12px; }
+    .tab-panel.active { display: flex; }
+
+    /* Tarjetas */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Botones */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
 
     .btn {
       border: none;
       border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 0.88rem;
+      padding: 11px 14px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       transition: transform 0.1s, opacity 0.2s;
     }
     .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-primary {
       background: linear-gradient(135deg, #34d399, #38bdf8);
-      color: #022c22;
+      color: #042f2e;
     }
     .btn-secondary {
-      background: rgba(51, 65, 85, 0.9);
+      background: var(--surface-soft);
       color: var(--text);
       border: 1px solid var(--border);
     }
     .btn-danger {
-      background: rgba(248, 113, 113, 0.2);
+      background: rgba(248, 113, 113, 0.16);
       color: var(--danger);
-      border: 1px solid rgba(248, 113, 113, 0.4);
+      border: 1px solid rgba(248, 113, 113, 0.35);
     }
+    .btn-amber {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .btn-full { grid-column: 1 / -1; }
 
-    .video-wrap {
+    /* Cámara */
+    .video-box {
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      background: #020617;
+      background: #050914;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -159,7 +226,7 @@
       transform: scaleX(-1);
     }
 
-    .video-placeholder {
+    .video-overlay-msg {
       position: absolute;
       inset: 0;
       display: flex;
@@ -167,139 +234,262 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 20px;
-      color: var(--muted);
-      font-size: 0.85rem;
+      padding: 18px;
       gap: 8px;
+      color: var(--muted);
+      font-size: 0.84rem;
       z-index: 2;
     }
 
-    .metrics {
+    /* Medidores visuales de ojo */
+    .eye-meters {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-top: 12px;
     }
 
-    .metric-box {
-      background: rgba(15, 23, 42, 0.65);
+    .meter-card {
+      background: rgba(11, 18, 32, 0.7);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 10px;
     }
 
-    .metric-label {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    .metric-value {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--accent-green);
-      margin-top: 2px;
-    }
-
-    .section-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 10px;
+    .meter-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      font-size: 0.76rem;
+      margin-bottom: 6px;
+      color: #cbd5e1;
     }
 
+    .meter-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.05s linear, background 0.12s;
+    }
+    .meter-fill.triggered { background: var(--green); }
+
+    .meter-thresh-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ffffff;
+      opacity: 0.9;
+      left: 55%;
+    }
+
+    /* Simulador tipo Instagram */
+    .insta-sim {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .reel-screen {
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+      transition: background 0.3s;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .reel-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .reel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .sim-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .sim-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .sim-btn.liked {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.6);
+      color: #fda4af;
+    }
+
+    /* Formularios */
     .field {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .field:last-child { margin-bottom: 0; }
 
-    label {
-      font-size: 0.82rem;
-      color: #cbd5e1;
+    .field-label {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #e2e8f0;
     }
 
-    select, input[type="range"] {
-      width: 100%;
+    .field-val {
+      font-size: 0.78rem;
+      color: var(--primary);
+      font-weight: 600;
     }
 
     select {
-      background: #0f172a;
+      width: 100%;
+      background: #0b1220;
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 11px;
+      padding: 11px 12px;
       font-size: 0.88rem;
       outline: none;
     }
 
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+    .toggle-row:first-of-type { border-top: none; padding-top: 2px; }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #334155;
+      border-radius: 999px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--green); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* Historial compacto */
     .log-list {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 150px;
+      max-height: 130px;
       overflow-y: auto;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
 
     .log-item {
-      background: rgba(15, 23, 42, 0.6);
-      border-left: 3px solid var(--accent-green);
+      background: rgba(11, 18, 32, 0.7);
+      border-left: 3px solid var(--green);
       padding: 7px 10px;
-      border-radius: 6px;
+      border-radius: 8px;
       display: flex;
       justify-content: space-between;
-      color: #e2e8f0;
+      gap: 8px;
     }
 
-    /* Cursor ocular sutil */
+    /* Punto ocular flotante */
     #gazeCursor {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 14px;
-      height: 14px;
+      top: 50%;
+      left: 50%;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: rgba(56, 189, 248, 0.45);
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.6);
       pointer-events: none;
       z-index: 9999;
       transform: translate(-50%, -50%);
       opacity: 0;
-      transition: opacity 0.25s, transform 0.08s ease-out, background 0.15s;
+      transition: opacity 0.2s, transform 0.1s ease-out, background 0.12s, border-color 0.12s;
     }
-
-    #gazeCursor.visible {
-      opacity: 1;
+    #gazeCursor.visible { opacity: 1; }
+    #gazeCursor.locked {
+      border-color: var(--amber);
+      background: rgba(251, 191, 36, 0.55);
+      transform: translate(-50%, -50%) scale(1.25);
     }
-
     #gazeCursor.click {
-      background: rgba(52, 211, 153, 0.92);
-      box-shadow: 0 0 18px rgba(52, 211, 153, 0.95);
-      transform: translate(-50%, -50%) scale(1.7);
+      border-color: #ffffff;
+      background: rgba(52, 211, 153, 0.95);
+      box-shadow: 0 0 22px rgba(52, 211, 153, 1);
+      transform: translate(-50%, -50%) scale(1.8);
     }
 
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid var(--accent);
+      background: rgba(11, 18, 32, 0.96);
+      border: 1px solid var(--primary);
       color: var(--text);
       padding: 10px 16px;
       border-radius: 12px;
-      font-size: 0.85rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      font-size: 0.84rem;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s;
+      transition: opacity 0.22s;
       z-index: 10000;
       text-align: center;
       max-width: 90%;
@@ -309,139 +499,238 @@
 </head>
 <body>
   <div class="app">
-    <!-- Encabezado -->
-    <div class="card">
-      <div class="header">
-        <div class="logo">👁️</div>
+    <!-- Cabecera -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">👁️</div>
         <div>
           <h1>EyeNav Studio</h1>
-          <div class="subtitle">Seguimiento ocular, cursor sutil y parpadeo local</div>
+          <span id="calibBadge">Paso 1: Inicia cámara y calibra</span>
         </div>
       </div>
-      <div class="status-row">
-        <span class="badge"><span id="modelDot" class="dot loading"></span><span id="modelStatus">Cargando modelo IA...</span></span>
-        <div style="display:flex; gap:8px;">
+      <div class="pill">
+        <span id="modelDot" class="dot loading"></span>
+        <span id="modelText">Cargando IA...</span>
+      </div>
+    </header>
+
+    <!-- Navegación en 2 pestañas claras -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="control">Control y Pruebas</button>
+      <button class="tab-btn" data-tab="settings">Configurar Gestos</button>
+    </nav>
+
+    <!-- PESTAÑA 1: CONTROL Y PRUEBAS -->
+    <section id="tab-control" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Cámara frontal</span>
+          <span id="fpsLabel" class="hint">FPS: --</span>
+        </div>
+
+        <div class="video-box">
+          <video id="webcam" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div id="placeholder" class="video-overlay-msg">
+            <div style="font-size:2rem;">📷</div>
+            <div><strong>1.</strong> Pulsa <strong>Iniciar cámara</strong>.</div>
+            <div><strong>2.</strong> Mira al centro de la pantalla y pulsa <strong>Calibrar centro</strong>.</div>
+          </div>
+        </div>
+
+        <div class="btn-grid">
           <button id="btnToggleCam" class="btn btn-primary" disabled>Iniciar cámara</button>
-          <button id="btnCalibrate" class="btn btn-secondary" disabled>Calibrar</button>
+          <button id="btnCalibrate" class="btn btn-secondary" disabled>🎯 Calibrar centro</button>
+          <button id="btnPause" class="btn btn-amber btn-full" disabled>⏸️ Pausar acciones</button>
+        </div>
+
+        <!-- Barras en vivo con línea blanca de disparo -->
+        <div class="eye-meters">
+          <div class="meter-card">
+            <div class="meter-top">
+              <span>Ojo izquierdo</span>
+              <strong id="pctLeft">0%</strong>
+            </div>
+            <div class="meter-track">
+              <div id="barLeft" class="meter-fill"></div>
+              <div id="lineLeft" class="meter-thresh-line"></div>
+            </div>
+          </div>
+          <div class="meter-card">
+            <div class="meter-top">
+              <span>Ojo derecho</span>
+              <strong id="pctRight">0%</strong>
+            </div>
+            <div class="meter-track">
+              <div id="barRight" class="meter-fill"></div>
+              <div id="lineRight" class="meter-thresh-line"></div>
+            </div>
+          </div>
+        </div>
+        <p class="hint" style="margin-top:8px;">
+          La línea blanca marca el punto de disparo. Al cerrar un ojo, el punto celeste se congela en amarillo para que el clic no se desvíe.
+        </p>
+      </div>
+
+      <!-- Zona de pruebas interactiva (estilo Instagram) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Zona de pruebas (estilo Reels)</span>
+          <span id="lastActionBadge" class="hint">En espera</span>
+        </div>
+
+        <div class="insta-sim">
+          <div id="reelScreen" class="reel-screen" style="background: linear-gradient(135deg, #0ea5e9, #6366f1);">
+            <div class="reel-tag">Simulador • Publicación <span id="reelNum">1</span></div>
+            <div id="reelTitle" class="reel-title">Apunta el punto a un botón y guiña</div>
+          </div>
+
+          <div class="sim-actions">
+            <button id="simLike" class="sim-btn">
+              <span style="font-size:1.25rem;">❤️</span>
+              <span id="likeText">Me gusta (0)</span>
+            </button>
+            <button id="simNext" class="sim-btn">
+              <span style="font-size:1.25rem;">⬇️</span>
+              <span>Siguiente</span>
+            </button>
+            <button id="simBack" class="sim-btn">
+              <span style="font-size:1.25rem;">⬅️</span>
+              <span>Volver</span>
+            </button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Vista de cámara -->
-    <div class="card">
-      <div class="section-title">
-        <span>Vista de cámara frontal</span>
-        <span id="fpsLabel" style="font-size:0.75rem; color:var(--muted);">FPS: --</span>
-      </div>
-      <div class="video-wrap">
-        <video id="webcam" autoplay playsinline muted></video>
-        <canvas id="overlay"></canvas>
-        <div id="placeholder" class="video-placeholder">
-          <div style="font-size:2rem;">📷</div>
-          <div>Pulsa <strong>Iniciar cámara</strong> para activar la detección local.</div>
-          <div style="font-size:0.74rem; opacity:0.8;">Mira al centro y pulsa <strong>Calibrar</strong> para centrar el punto.</div>
+      <!-- Registro reciente -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Últimos gestos detectados</span>
+          <button id="btnClearLog" class="btn btn-secondary" style="padding:5px 10px; font-size:0.74rem;">Limpiar</button>
+        </div>
+        <div id="logList" class="log-list">
+          <div class="hint">Aún no se han ejecutado acciones.</div>
         </div>
       </div>
-      <div class="metrics">
-        <div class="metric-box">
-          <div class="metric-label">Parpadeo Izq.</div>
-          <div id="valLeft" class="metric-value">0.00</div>
+    </section>
+
+    <!-- PESTAÑA 2: CONFIGURACIÓN INTUITIVA -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">¿Qué hace cada gesto?</span>
         </div>
-        <div class="metric-box">
-          <div class="metric-label">Parpadeo Der.</div>
-          <div id="valRight" class="metric-value">0.00</div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>😉 Guiño ojo izquierdo</span>
+          </div>
+          <select id="actWinkLeft">
+            <option value="CLICK">Hacer clic donde apunta el punto</option>
+            <option value="NEXT_REEL">Siguiente (Deslizar abajo)</option>
+            <option value="PREV_REEL">Anterior (Deslizar arriba)</option>
+            <option value="LIKE">Dar Me gusta (Prueba)</option>
+            <option value="BACK">Volver atrás</option>
+            <option value="TOGGLE_PAUSE">Pausar / Reanudar control</option>
+            <option value="NONE">Desactivado</option>
+          </select>
         </div>
-        <div class="metric-box">
-          <div class="metric-label">Dirección mirada</div>
-          <div id="valGaze" class="metric-value" style="color:var(--accent);">--</div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>😜 Guiño ojo derecho</span>
+          </div>
+          <select id="actWinkRight">
+            <option value="NEXT_REEL">Siguiente (Deslizar abajo)</option>
+            <option value="CLICK">Hacer clic donde apunta el punto</option>
+            <option value="PREV_REEL">Anterior (Deslizar arriba)</option>
+            <option value="LIKE">Dar Me gusta (Prueba)</option>
+            <option value="BACK">Volver atrás</option>
+            <option value="TOGGLE_PAUSE">Pausar / Reanudar control</option>
+            <option value="NONE">Desactivado</option>
+          </select>
         </div>
-        <div class="metric-box">
-          <div class="metric-label">Última acción</div>
-          <div id="valAction" class="metric-value" style="font-size:0.95rem;">En espera</div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>😌 Cerrar ambos ojos (sostenido)</span>
+          </div>
+          <select id="actLongBlink">
+            <option value="BACK">Volver atrás</option>
+            <option value="TOGGLE_PAUSE">Pausar / Reanudar control</option>
+            <option value="CLICK">Hacer clic donde apunta el punto</option>
+            <option value="NEXT_REEL">Siguiente (Deslizar abajo)</option>
+            <option value="NONE">Desactivado</option>
+          </select>
         </div>
       </div>
-    </div>
 
-    <!-- Configuración personalizable -->
-    <div class="card">
-      <div class="section-title">
-        <span>Acciones por gesto</span>
-        <span id="calibStatus" style="font-size:0.72rem; color:var(--muted);">Sin calibrar</span>
-      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Ajuste fino de comodidad</span>
+        </div>
 
-      <div class="field">
-        <label for="actWinkLeft">Guiño ojo izquierdo</label>
-        <select id="actWinkLeft">
-          <option value="CLICK">Hacer clic en el punto</option>
-          <option value="BACK">Volver atrás (Back)</option>
-          <option value="HOME">Ir a Inicio (Home)</option>
-          <option value="RECENTS">Apps recientes</option>
-          <option value="SCROLL_DOWN">Desplazar abajo</option>
-          <option value="SCROLL_UP">Desplazar arriba</option>
-          <option value="TOGGLE_PAUSE">Pausar / Reanudar</option>
-          <option value="NONE">Sin acción</option>
-        </select>
-      </div>
+        <div class="field">
+          <div class="field-label">
+            <span>Fuerza necesaria del guiño</span>
+            <span id="threshLabel" class="field-val">Normal (55%)</span>
+          </div>
+          <input id="threshSlider" type="range" min="35" max="80" step="1" value="55" />
+          <span class="hint">Súbelo si se activa por accidente; bájalo si te cuesta dispararlo.</span>
+        </div>
 
-      <div class="field">
-        <label for="actWinkRight">Guiño ojo derecho</label>
-        <select id="actWinkRight">
-          <option value="SCROLL_DOWN">Desplazar abajo</option>
-          <option value="CLICK">Hacer clic en el punto</option>
-          <option value="SCROLL_UP">Desplazar arriba</option>
-          <option value="BACK">Volver atrás (Back)</option>
-          <option value="HOME">Ir a Inicio (Home)</option>
-          <option value="RECENTS">Apps recientes</option>
-          <option value="TOGGLE_PAUSE">Pausar / Reanudar</option>
-          <option value="NONE">Sin acción</option>
-        </select>
-      </div>
+        <div class="field">
+          <div class="field-label">
+            <span>Tiempo de confirmación del guiño</span>
+            <span id="holdLabel" class="field-val">220 ms</span>
+          </div>
+          <input id="holdSlider" type="range" min="100" max="450" step="10" value="220" />
+          <span class="hint">Evita que un parpadeo natural dispare un guiño por error.</span>
+        </div>
 
-      <div class="field">
-        <label for="actLongBlink">Cierre prolongado (ambos ojos)</label>
-        <select id="actLongBlink">
-          <option value="HOME">Ir a Inicio (Home)</option>
-          <option value="CLICK">Hacer clic en el punto</option>
-          <option value="TOGGLE_PAUSE">Pausar / Reanudar</option>
-          <option value="BACK">Volver atrás (Back)</option>
-          <option value="RECENTS">Apps recientes</option>
-          <option value="SCROLL_DOWN">Desplazar abajo</option>
-          <option value="NONE">Sin acción</option>
-        </select>
-      </div>
+        <div class="field">
+          <div class="field-label">
+            <span>Alcance del punto ocular</span>
+            <span id="speedLabel" class="field-val">Medio (11)</span>
+          </div>
+          <input id="speedSlider" type="range" min="5" max="22" step="1" value="11" />
+        </div>
 
-      <div class="field" style="margin-top:14px;">
-        <label>
-          <span>Sensibilidad de parpadeo</span>
-          <span id="threshLabel">0.55</span>
-        </label>
-        <input id="threshSlider" type="range" min="0.30" max="0.80" step="0.01" value="0.55" />
-      </div>
+        <div class="field">
+          <div class="field-label">
+            <span>Estabilidad (antitemblor)</span>
+            <span id="smoothLabel" class="field-val">Alta</span>
+          </div>
+          <input id="smoothSlider" type="range" min="8" max="40" step="2" value="18" />
+        </div>
 
-      <div class="field">
-        <label>
-          <span>Velocidad del punto ocular</span>
-          <span id="cursorSensLabel">12</span>
-        </label>
-        <input id="cursorSensSlider" type="range" min="6" max="24" step="1" value="12" />
-      </div>
-    </div>
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:0.86rem; font-weight:600;">Mostrar punto ocular flotante</div>
+            <div class="hint">Indica dónde caerá el clic al guiñar</div>
+          </div>
+          <label class="switch">
+            <input id="toggleCursor" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
 
-    <!-- Historial -->
-    <div class="card">
-      <div class="section-title">
-        <span>Registro de acciones</span>
-        <button id="btnClearLog" class="btn btn-secondary" style="padding:4px 10px; font-size:0.74rem;">Limpiar</button>
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:0.86rem; font-weight:600;">Invertir movimiento horizontal</div>
+            <div class="hint">Actívalo si el punto va al lado contrario</div>
+          </div>
+          <label class="switch">
+            <input id="toggleInvertX" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
       </div>
-      <div id="logList" class="log-list">
-        <div style="color:var(--muted); font-size:0.8rem;">Aquí aparecerán las acciones disparadas por tus parpadeos.</div>
-      </div>
-    </div>
+    </section>
   </div>
 
   <!-- Punto ocular flotante -->
   <div id="gazeCursor"></div>
-
   <div id="toast" class="toast"></div>
 
   <script type="module">
@@ -449,92 +738,127 @@
 
     const ACTION_LABELS = {
       CLICK: "Clic en el punto",
+      NEXT_REEL: "Siguiente / Bajar",
+      PREV_REEL: "Anterior / Subir",
+      LIKE: "Me gusta ❤️",
       BACK: "Volver atrás",
-      HOME: "Ir a Inicio",
-      RECENTS: "Apps recientes",
-      SCROLL_DOWN: "Desplazar abajo",
-      SCROLL_UP: "Desplazar arriba",
       TOGGLE_PAUSE: "Pausar / Reanudar",
-      NONE: "Sin acción"
+      NONE: "Desactivado"
     };
+
+    const REEL_THEMES = [
+      { bg: "linear-gradient(135deg, #0ea5e9, #6366f1)", title: "Apunta el punto a un botón y guiña" },
+      { bg: "linear-gradient(135deg, #ec4899, #8b5cf6)", title: "Reel #2 • Prueba dar Me gusta con la mirada" },
+      { bg: "linear-gradient(135deg, #10b981, #0d9488)", title: "Reel #3 • El punto se congela al guiñar" },
+      { bg: "linear-gradient(135deg, #f59e0b, #ef4444)", title: "Reel #4 • Navegación sin tocar pantalla" }
+    ];
 
     const el = {
       modelDot: document.getElementById("modelDot"),
-      modelStatus: document.getElementById("modelStatus"),
+      modelText: document.getElementById("modelText"),
+      calibBadge: document.getElementById("calibBadge"),
       btnToggleCam: document.getElementById("btnToggleCam"),
       btnCalibrate: document.getElementById("btnCalibrate"),
+      btnPause: document.getElementById("btnPause"),
       video: document.getElementById("webcam"),
       canvas: document.getElementById("overlay"),
       placeholder: document.getElementById("placeholder"),
       fpsLabel: document.getElementById("fpsLabel"),
-      valLeft: document.getElementById("valLeft"),
-      valRight: document.getElementById("valRight"),
-      valGaze: document.getElementById("valGaze"),
-      valAction: document.getElementById("valAction"),
+      pctLeft: document.getElementById("pctLeft"),
+      pctRight: document.getElementById("pctRight"),
+      barLeft: document.getElementById("barLeft"),
+      barRight: document.getElementById("barRight"),
+      lineLeft: document.getElementById("lineLeft"),
+      lineRight: document.getElementById("lineRight"),
+      lastActionBadge: document.getElementById("lastActionBadge"),
+      reelScreen: document.getElementById("reelScreen"),
+      reelNum: document.getElementById("reelNum"),
+      reelTitle: document.getElementById("reelTitle"),
+      simLike: document.getElementById("simLike"),
+      likeText: document.getElementById("likeText"),
+      simNext: document.getElementById("simNext"),
+      simBack: document.getElementById("simBack"),
+      logList: document.getElementById("logList"),
+      btnClearLog: document.getElementById("btnClearLog"),
       actWinkLeft: document.getElementById("actWinkLeft"),
       actWinkRight: document.getElementById("actWinkRight"),
       actLongBlink: document.getElementById("actLongBlink"),
       threshSlider: document.getElementById("threshSlider"),
       threshLabel: document.getElementById("threshLabel"),
-      cursorSensSlider: document.getElementById("cursorSensSlider"),
-      cursorSensLabel: document.getElementById("cursorSensLabel"),
-      calibStatus: document.getElementById("calibStatus"),
-      logList: document.getElementById("logList"),
-      btnClearLog: document.getElementById("btnClearLog"),
+      holdSlider: document.getElementById("holdSlider"),
+      holdLabel: document.getElementById("holdLabel"),
+      speedSlider: document.getElementById("speedSlider"),
+      speedLabel: document.getElementById("speedLabel"),
+      smoothSlider: document.getElementById("smoothSlider"),
+      smoothLabel: document.getElementById("smoothLabel"),
+      toggleCursor: document.getElementById("toggleCursor"),
+      toggleInvertX: document.getElementById("toggleInvertX"),
       gazeCursor: document.getElementById("gazeCursor"),
       toast: document.getElementById("toast")
     };
 
     const ctx = el.canvas.getContext("2d");
+    const STORAGE_KEY = "eyenav_studio_v2";
+
     let faceLandmarker = null;
     let stream = null;
     let running = false;
     let paused = false;
     let lastVideoTime = -1;
-    let lastTriggerMs = 0;
-    let bothClosedStartMs = 0;
     let frameCount = 0;
     let lastFpsMs = performance.now();
 
-    let calibration = {
-      leftBase: 0,
-      rightBase: 0,
-      gazeX: 0.5,
-      gazeY: 0.5
-    };
+    // Estado de calibración y lectura actual
+    let calibration = { leftBase: 0, rightBase: 0, gazeX: 0.5, gazeY: 0.5, calibrated: false };
+    let currentSample = { left: 0, right: 0, gazeX: 0.5, gazeY: 0.5 };
 
+    // Estado del cursor
     let cursorX = window.innerWidth / 2;
     let cursorY = window.innerHeight / 2;
 
-    const STORAGE_KEY = "eyenav_studio_config_v1";
+    // Estado de máquina de gestos (evita falsos positivos y spam)
+    let activeGesture = null;
+    let gestureStartMs = 0;
+    let gestureConsumed = false;
+    let lastTriggerMs = 0;
+
+    // Estado del simulador tipo Instagram
+    let reelIndex = 0;
+    let likeCount = 0;
+    let liked = false;
+
+    // Navegación por pestañas
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
 
     function showToast(msg) {
       el.toast.textContent = msg;
       el.toast.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.toast.classList.remove("show"), 2600);
+      showToast._t = setTimeout(() => el.toast.classList.remove("show"), 2300);
     }
 
-    function loadConfig() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        if (raw.winkLeft) el.actWinkLeft.value = raw.winkLeft;
-        if (raw.winkRight) el.actWinkRight.value = raw.winkRight;
-        if (raw.longBlink) el.actLongBlink.value = raw.longBlink;
-        if (raw.threshold) {
-          el.threshSlider.value = raw.threshold;
-          el.threshLabel.textContent = Number(raw.threshold).toFixed(2);
-        }
-        if (raw.cursorSens) {
-          el.cursorSensSlider.value = raw.cursorSens;
-          el.cursorSensLabel.textContent = raw.cursorSens;
-        }
-        if (raw.calibration) {
-          calibration = { leftBase: 0, rightBase: 0, gazeX: 0.5, gazeY: 0.5, ...raw.calibration };
-          el.calibStatus.textContent = "Calibrado ✓";
-          el.calibStatus.style.color = "#34d399";
-        }
-      } catch (_) {}
+    function updateLabels() {
+      const th = parseInt(el.threshSlider.value, 10);
+      const thWord = th < 48 ? "Suave" : th > 64 ? "Firme" : "Normal";
+      el.threshLabel.textContent = `${thWord} (${th}%)`;
+      el.lineLeft.style.left = `${th}%`;
+      el.lineRight.style.left = `${th}%`;
+
+      el.holdLabel.textContent = `${el.holdSlider.value} ms`;
+
+      const sp = parseInt(el.speedSlider.value, 10);
+      const spWord = sp < 9 ? "Corto" : sp > 15 ? "Amplio" : "Medio";
+      el.speedLabel.textContent = `${spWord} (${sp})`;
+
+      const sm = parseInt(el.smoothSlider.value, 10);
+      el.smoothLabel.textContent = sm <= 16 ? "Muy alta" : sm <= 26 ? "Media" : "Rápida";
     }
 
     function saveConfig() {
@@ -542,52 +866,113 @@
         winkLeft: el.actWinkLeft.value,
         winkRight: el.actWinkRight.value,
         longBlink: el.actLongBlink.value,
-        threshold: parseFloat(el.threshSlider.value),
-        cursorSens: parseInt(el.cursorSensSlider.value, 10),
+        thresh: parseInt(el.threshSlider.value, 10),
+        hold: parseInt(el.holdSlider.value, 10),
+        speed: parseInt(el.speedSlider.value, 10),
+        smooth: parseInt(el.smoothSlider.value, 10),
+        showCursor: el.toggleCursor.checked,
+        invertX: el.toggleInvertX.checked,
         calibration
       }));
     }
 
-    [el.actWinkLeft, el.actWinkRight, el.actLongBlink].forEach(s =>
-      s.addEventListener("change", () => {
+    function loadConfig() {
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (d.winkLeft) el.actWinkLeft.value = d.winkLeft;
+        if (d.winkRight) el.actWinkRight.value = d.winkRight;
+        if (d.longBlink) el.actLongBlink.value = d.longBlink;
+        if (d.thresh) el.threshSlider.value = d.thresh;
+        if (d.hold) el.holdSlider.value = d.hold;
+        if (d.speed) el.speedSlider.value = d.speed;
+        if (d.smooth) el.smoothSlider.value = d.smooth;
+        if (typeof d.showCursor === "boolean") el.toggleCursor.checked = d.showCursor;
+        if (typeof d.invertX === "boolean") el.toggleInvertX.checked = d.invertX;
+        if (d.calibration) {
+          calibration = { ...calibration, ...d.calibration };
+          if (calibration.calibrated) {
+            el.calibBadge.textContent = "Perfil calibrado ✓";
+            el.calibBadge.style.color = "#34d399";
+          }
+        }
+      } catch (_) {}
+      updateLabels();
+    }
+
+    [el.actWinkLeft, el.actWinkRight, el.actLongBlink, el.toggleCursor, el.toggleInvertX].forEach(ctrl => {
+      ctrl.addEventListener("change", () => {
         saveConfig();
-        showToast("Acción guardada");
-      })
-    );
-
-    el.threshSlider.addEventListener("input", () => {
-      el.threshLabel.textContent = Number(el.threshSlider.value).toFixed(2);
-      saveConfig();
+        if (!el.toggleCursor.checked) el.gazeCursor.classList.remove("visible");
+        showToast("Configuración guardada");
+      });
     });
 
-    el.cursorSensSlider.addEventListener("input", () => {
-      el.cursorSensLabel.textContent = el.cursorSensSlider.value;
-      saveConfig();
+    [el.threshSlider, el.holdSlider, el.speedSlider, el.smoothSlider].forEach(ctrl => {
+      ctrl.addEventListener("input", () => {
+        updateLabels();
+        saveConfig();
+      });
     });
+
+    // Lógica del simulador tipo Instagram
+    function renderReel() {
+      const theme = REEL_THEMES[reelIndex % REEL_THEMES.length];
+      el.reelScreen.style.background = theme.bg;
+      el.reelNum.textContent = String(reelIndex + 1);
+      el.reelTitle.textContent = theme.title;
+    }
+
+    function toggleLike() {
+      liked = !liked;
+      likeCount += liked ? 1 : -1;
+      el.simLike.classList.toggle("liked", liked);
+      el.likeText.textContent = `Me gusta (${likeCount})`;
+    }
+
+    function nextReel() {
+      reelIndex++;
+      liked = false;
+      el.simLike.classList.remove("liked");
+      renderReel();
+    }
+
+    function prevReel() {
+      reelIndex = Math.max(0, reelIndex - 1);
+      renderReel();
+    }
+
+    el.simLike.addEventListener("click", toggleLike);
+    el.simNext.addEventListener("click", nextReel);
+    el.simBack.addEventListener("click", prevReel);
 
     el.btnClearLog.addEventListener("click", () => {
-      el.logList.innerHTML = '<div style="color:var(--muted); font-size:0.8rem;">Registro limpio.</div>';
+      el.logList.innerHTML = '<div class="hint">Registro limpio.</div>';
     });
 
-    function addLog(gestureName, actionKey) {
+    function addLog(gesture, actionKey) {
       const label = ACTION_LABELS[actionKey] || actionKey;
       const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      if (el.logList.children.length === 1 && !el.logList.children[0].classList.contains("log-item")) {
-        el.logList.innerHTML = "";
-      }
-      const item = document.createElement("div");
-      item.className = "log-item";
-      item.innerHTML = `<span><strong>${gestureName}</strong> → ${label}</span><span style="color:var(--muted)">${time}</span>`;
-      el.logList.prepend(item);
-      el.valAction.textContent = label;
-      if (navigator.vibrate) navigator.vibrate(40);
+      if (!el.logList.querySelector(".log-item")) el.logList.innerHTML = "";
+      const div = document.createElement("div");
+      div.className = "log-item";
+      div.innerHTML = `<span><strong>${gesture}</strong> → ${label}</span><span class="hint">${time}</span>`;
+      el.logList.prepend(div);
+      el.lastActionBadge.textContent = label;
+      if (navigator.vibrate) navigator.vibrate(35);
     }
+
+    function setPausedState(nextState) {
+      paused = nextState;
+      el.btnPause.textContent = paused ? "▶️ Reanudar acciones" : "⏸️ Pausar acciones";
+      showToast(paused ? "Acciones en pausa (el punto sigue visible)" : "Acciones reactivadas");
+    }
+
+    el.btnPause.addEventListener("click", () => setPausedState(!paused));
 
     function executeAction(gestureName, actionKey) {
       if (actionKey === "NONE") return;
       if (actionKey === "TOGGLE_PAUSE") {
-        paused = !paused;
-        showToast(paused ? "Seguimiento pausado" : "Seguimiento reactivado");
+        setPausedState(!paused);
         addLog(gestureName, actionKey);
         return;
       }
@@ -597,41 +982,55 @@
 
       if (actionKey === "CLICK") {
         el.gazeCursor.classList.add("click");
-        setTimeout(() => el.gazeCursor.classList.remove("click"), 180);
-
-        const rawTarget = document.elementFromPoint(cursorX, cursorY);
-        const target = rawTarget?.closest("button, a, select, input, label") || rawTarget;
-        if (target) {
+        setTimeout(() => el.gazeCursor.classList.remove("click"), 190);
+        const raw = document.elementFromPoint(cursorX, cursorY);
+        const target = raw?.closest("button, a, select, input, label") || raw;
+        if (target && target !== document.body) {
           target.focus?.();
           target.click();
-          const label = target.tagName === "BUTTON" ? target.textContent.trim() : target.tagName.toLowerCase();
-          showToast(`Clic en: ${label}`);
+          const name = target.textContent?.trim().slice(0, 24) || target.tagName.toLowerCase();
+          showToast(`Clic en: ${name}`);
+        } else {
+          showToast("Clic fuera de un botón");
         }
         return;
       }
 
-      if (actionKey === "SCROLL_DOWN") window.scrollBy({ top: 280, behavior: "smooth" });
-      if (actionKey === "SCROLL_UP") window.scrollBy({ top: -280, behavior: "smooth" });
-      if (actionKey === "BACK") showToast("Simulación: Volver atrás");
-      if (actionKey === "HOME") showToast("Simulación: Ir a Inicio");
-      if (actionKey === "RECENTS") showToast("Simulación: Apps recientes");
+      if (actionKey === "NEXT_REEL") {
+        nextReel();
+        window.scrollBy({ top: 140, behavior: "smooth" });
+        return;
+      }
+      if (actionKey === "PREV_REEL") {
+        prevReel();
+        window.scrollBy({ top: -140, behavior: "smooth" });
+        return;
+      }
+      if (actionKey === "LIKE") {
+        toggleLike();
+        showToast("Acción: Me gusta ❤️");
+        return;
+      }
+      if (actionKey === "BACK") {
+        prevReel();
+        showToast("Acción: Volver atrás");
+      }
     }
-
-    let lastScores = { left: 0, right: 0, gazeX: 0.5, gazeY: 0.5 };
 
     el.btnCalibrate.addEventListener("click", () => {
       calibration = {
-        leftBase: lastScores.left,
-        rightBase: lastScores.right,
-        gazeX: lastScores.gazeX,
-        gazeY: lastScores.gazeY
+        leftBase: currentSample.left,
+        rightBase: currentSample.right,
+        gazeX: currentSample.gazeX,
+        gazeY: currentSample.gazeY,
+        calibrated: true
       };
       cursorX = window.innerWidth / 2;
       cursorY = window.innerHeight / 2;
-      el.calibStatus.textContent = "Calibrado ✓";
-      el.calibStatus.style.color = "#34d399";
+      el.calibBadge.textContent = "Perfil calibrado ✓";
+      el.calibBadge.style.color = "#34d399";
       saveConfig();
-      showToast("Perfil ocular y centro del punto calibrados");
+      showToast("Centro y ojos calibrados ✓");
     });
 
     async function initMediaPipe() {
@@ -649,11 +1048,11 @@
           numFaces: 1
         });
         el.modelDot.className = "dot ready";
-        el.modelStatus.textContent = "Modelo listo (Local)";
+        el.modelText.textContent = "IA lista (Local)";
         el.btnToggleCam.disabled = false;
       } catch (err) {
         el.modelDot.className = "dot error";
-        el.modelStatus.textContent = "Error al cargar IA";
+        el.modelText.textContent = "Error al cargar IA";
         showToast("No se pudo cargar MediaPipe. Revisa tu conexión.");
       }
     }
@@ -671,10 +1070,11 @@
         el.btnToggleCam.classList.remove("btn-primary");
         el.btnToggleCam.classList.add("btn-danger");
         el.btnCalibrate.disabled = false;
+        el.btnPause.disabled = false;
         running = true;
         requestAnimationFrame(predictLoop);
       } catch (err) {
-        showToast("Permiso de cámara denegado o requiere HTTPS.");
+        showToast("Permiso denegado. Ábrelo desde GitHub Pages (HTTPS).");
       }
     }
 
@@ -691,14 +1091,36 @@
       el.btnToggleCam.classList.remove("btn-danger");
       el.btnToggleCam.classList.add("btn-primary");
       el.btnCalibrate.disabled = true;
+      el.btnPause.disabled = true;
       el.fpsLabel.textContent = "FPS: --";
-      el.gazeCursor.classList.remove("visible");
+      el.gazeCursor.classList.remove("visible", "locked");
     }
 
     el.btnToggleCam.addEventListener("click", () => {
       if (running) stopCamera();
       else startCamera();
     });
+
+    function computeGaze(lm) {
+      const irisL = lm[468];
+      const irisR = lm[473];
+      if (!irisL || !irisR) return null;
+
+      // Relación del iris dentro de las comisuras de cada ojo (más preciso que solo cabeza)
+      const w1 = Math.max(0.001, lm[133].x - lm[33].x);
+      const w2 = Math.max(0.001, lm[263].x - lm[362].x);
+      const ratioX1 = (irisL.x - lm[33].x) / w1;
+      const ratioX2 = (irisR.x - lm[362].x) / w2;
+      const irisRatioX = (ratioX1 + ratioX2) / 2;
+
+      const rawX = (irisL.x + irisR.x) / 2;
+      const rawY = (irisL.y + irisR.y) / 2;
+
+      // Combinación híbrida: mirada + leve giro natural de cabeza
+      const gazeX = irisRatioX * 0.45 + rawX * 0.55;
+      const gazeY = rawY;
+      return { gazeX, gazeY, irisL, irisR };
+    }
 
     function predictLoop() {
       if (!running) return;
@@ -713,84 +1135,114 @@
 
       if (el.video.currentTime !== lastVideoTime && faceLandmarker) {
         lastVideoTime = el.video.currentTime;
-        el.canvas.width = el.video.videoWidth;
-        el.canvas.height = el.video.videoHeight;
+
+        // Corrección: solo redimensionar canvas si cambió el tamaño del video
+        if (el.canvas.width !== el.video.videoWidth || el.canvas.height !== el.video.videoHeight) {
+          el.canvas.width = el.video.videoWidth;
+          el.canvas.height = el.video.videoHeight;
+        }
 
         const result = faceLandmarker.detectForVideo(el.video, now);
         ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
 
-        if (result.faceBlendshapes && result.faceBlendshapes.length > 0) {
+        if (result.faceBlendshapes?.length > 0) {
           const cats = result.faceBlendshapes[0].categories;
           const getScore = name => cats.find(c => c.categoryName === name)?.score ?? 0;
 
           const leftRaw = getScore("eyeBlinkLeft");
           const rightRaw = getScore("eyeBlinkRight");
-          const leftScore = Math.max(0, leftRaw - calibration.leftBase * 0.5);
-          const rightScore = Math.max(0, rightRaw - calibration.rightBase * 0.5);
+          const leftScore = Math.max(0, Math.min(1, leftRaw - calibration.leftBase * 0.4));
+          const rightScore = Math.max(0, Math.min(1, rightRaw - calibration.rightBase * 0.4));
 
-          el.valLeft.textContent = leftScore.toFixed(2);
-          el.valRight.textContent = rightScore.toFixed(2);
+          const threshold = parseInt(el.threshSlider.value, 10) / 100;
+          const leftClosed = leftScore >= threshold;
+          const rightClosed = rightScore >= threshold;
 
-          // Puntos de iris (468 y 473) y movimiento del cursor ocular
-          if (result.faceLandmarks && result.faceLandmarks[0]) {
-            const lm = result.faceLandmarks[0];
-            const irisL = lm[468];
-            const irisR = lm[473];
-            if (irisL && irisR) {
-              ctx.fillStyle = "#34d399";
-              [irisL, irisR].forEach(pt => {
+          // Actualizar barras visuales en vivo
+          const pL = Math.round(leftScore * 100);
+          const pR = Math.round(rightScore * 100);
+          el.pctLeft.textContent = `${pL}%`;
+          el.pctRight.textContent = `${pR}%`;
+          el.barLeft.style.width = `${pL}%`;
+          el.barRight.style.width = `${pR}%`;
+          el.barLeft.classList.toggle("triggered", leftClosed);
+          el.barRight.classList.toggle("triggered", rightClosed);
+
+          // Actualizar punto ocular (se congela si estás empezando a guiñar)
+          const isBlinkingAny = leftScore > threshold * 0.55 || rightScore > threshold * 0.55;
+
+          if (result.faceLandmarks?.[0]) {
+            const gaze = computeGaze(result.faceLandmarks[0]);
+            if (gaze) {
+              ctx.fillStyle = isBlinkingAny ? "#fbbf24" : "#34d399";
+              [gaze.irisL, gaze.irisR].forEach(pt => {
                 ctx.beginPath();
                 ctx.arc(pt.x * el.canvas.width, pt.y * el.canvas.height, 4, 0, Math.PI * 2);
                 ctx.fill();
               });
 
-              const gazeX = (irisL.x + irisR.x) / 2;
-              const gazeY = (irisL.y + irisR.y) / 2;
-              lastScores = { left: leftRaw, right: rightRaw, gazeX, gazeY };
+              currentSample = { left: leftRaw, right: rightRaw, gazeX: gaze.gazeX, gazeY: gaze.gazeY };
 
-              const diffX = calibration.gazeX - gazeX; // compensación espejo
-              const diffY = gazeY - calibration.gazeY;
+              if (el.toggleCursor.checked) {
+                el.gazeCursor.classList.add("visible");
+                el.gazeCursor.classList.toggle("locked", isBlinkingAny);
 
-              el.valGaze.textContent = diffX > 0.02 ? "Derecha" : diffX < -0.02 ? "Izquierda" : "Centro";
+                if (!isBlinkingAny) {
+                  const dirSign = el.toggleInvertX.checked ? -1 : 1;
+                  const diffX = (calibration.gazeX - gaze.gazeX) * dirSign;
+                  const diffY = gaze.gazeY - calibration.gazeY;
 
-              const sensX = parseInt(el.cursorSensSlider.value, 10);
-              const sensY = sensX * 1.35;
+                  // Zona muerta pequeña para estabilidad
+                  const cleanX = Math.abs(diffX) < 0.004 ? 0 : diffX;
+                  const cleanY = Math.abs(diffY) < 0.004 ? 0 : diffY;
 
-              const targetX = Math.max(0, Math.min(window.innerWidth, (0.5 + diffX * sensX) * window.innerWidth));
-              const targetY = Math.max(0, Math.min(window.innerHeight, (0.5 + diffY * sensY) * window.innerHeight));
+                  const sensX = parseInt(el.speedSlider.value, 10);
+                  const sensY = sensX * 1.45;
 
-              // Suavizado (lerp) para evitar temblor
-              cursorX += (targetX - cursorX) * 0.22;
-              cursorY += (targetY - cursorY) * 0.22;
+                  const targetX = Math.max(8, Math.min(window.innerWidth - 8, (0.5 + cleanX * sensX) * window.innerWidth));
+                  const targetY = Math.max(8, Math.min(window.innerHeight - 8, (0.5 + cleanY * sensY) * window.innerHeight));
 
-              el.gazeCursor.style.left = `${cursorX}px`;
-              el.gazeCursor.style.top = `${cursorY}px`;
-              el.gazeCursor.classList.add("visible");
+                  const alpha = parseInt(el.smoothSlider.value, 10) / 100;
+                  cursorX += (targetX - cursorX) * alpha;
+                  cursorY += (targetY - cursorY) * alpha;
+
+                  el.gazeCursor.style.left = `${cursorX}px`;
+                  el.gazeCursor.style.top = `${cursorY}px`;
+                }
+              }
             }
           }
 
-          const threshold = parseFloat(el.threshSlider.value);
-          const leftClosed = leftScore >= threshold;
-          const rightClosed = rightScore >= threshold;
+          // Máquina de gestos con confirmación temporal (evita falsos guiños)
+          const winkHoldMs = parseInt(el.holdSlider.value, 10);
+          const longBlinkMs = 650;
+          const otherOpenLimit = threshold * 0.65;
 
-          if (now - lastTriggerMs > 950) {
-            if (leftClosed && rightClosed) {
-              if (!bothClosedStartMs) bothClosedStartMs = now;
-              if (now - bothClosedStartMs >= 650) {
-                lastTriggerMs = now;
-                bothClosedStartMs = 0;
-                executeAction("Cierre prolongado", el.actLongBlink.value);
-              }
-            } else if (leftClosed && !rightClosed) {
-              bothClosedStartMs = 0;
+          let detected = null;
+          if (leftClosed && rightClosed) {
+            detected = "LONG_BLINK";
+          } else if (leftClosed && rightScore < otherOpenLimit) {
+            detected = "WINK_L";
+          } else if (rightClosed && leftScore < otherOpenLimit) {
+            detected = "WINK_R";
+          }
+
+          if (!detected) {
+            activeGesture = null;
+            gestureStartMs = 0;
+            gestureConsumed = false;
+          } else if (detected !== activeGesture) {
+            activeGesture = detected;
+            gestureStartMs = now;
+            gestureConsumed = false;
+          } else if (!gestureConsumed && now - lastTriggerMs > 550) {
+            const requiredMs = detected === "LONG_BLINK" ? longBlinkMs : winkHoldMs;
+            if (now - gestureStartMs >= requiredMs) {
+              gestureConsumed = true;
               lastTriggerMs = now;
-              executeAction("Guiño Izq.", el.actWinkLeft.value);
-            } else if (rightClosed && !leftClosed) {
-              bothClosedStartMs = 0;
-              lastTriggerMs = now;
-              executeAction("Guiño Der.", el.actWinkRight.value);
-            } else {
-              bothClosedStartMs = 0;
+              if (detected === "LONG_BLINK") executeAction("Cierre ambos ojos", el.actLongBlink.value);
+              if (detected === "WINK_L") executeAction("Guiño Izq.", el.actWinkLeft.value);
+              if (detected === "WINK_R") executeAction("Guiño Der.", el.actWinkRight.value);
             }
           }
         }
@@ -800,6 +1252,7 @@
     }
 
     loadConfig();
+    renderReel();
     initMediaPipe();
   </script>
 </body>
